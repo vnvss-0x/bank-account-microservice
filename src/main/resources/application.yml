@@ -1,0 +1,11 @@
+server:
+  port: 8081
+
+spring:
+  application:
+    name: bank-account-microservice
+  datasource:
+    url: jdbc:h2:mem:account-db
+  h2:
+    console:
+      enabled: true
