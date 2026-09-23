@@ -1,20 +1,29 @@
-﻿package com.makhlouk.bankaccountservice.web;
+package com.makhlouk.bankaccountservice.web;
 
+import com.makhlouk.bankaccountservice.dto.BankAccountRequestDTO;
+import com.makhlouk.bankaccountservice.dto.BankAccountResponseDTO;
 import com.makhlouk.bankaccountservice.entities.BankAccount;
+import com.makhlouk.bankaccountservice.mappers.AccountMapper;
 import com.makhlouk.bankaccountservice.repositories.BankAccountRepository;
+import com.makhlouk.bankaccountservice.service.AccountService;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Date;
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api")
 public class AccountRestController {
     private final BankAccountRepository bankAccountRepository;
+    private final AccountService accountService;
+    private final AccountMapper accountMapper;
 
-    public AccountRestController(BankAccountRepository bankAccountRepository) {
+    public AccountRestController(
+            BankAccountRepository bankAccountRepository,
+            AccountService accountService,
+            AccountMapper accountMapper) {
         this.bankAccountRepository = bankAccountRepository;
+        this.accountService = accountService;
+        this.accountMapper = accountMapper;
     }
 
     @GetMapping("/bankAccounts")
@@ -30,14 +39,8 @@ public class AccountRestController {
     }
 
     @PostMapping("/bankAccounts")
-    public BankAccount save(@RequestBody BankAccount bankAccount) {
-        if (bankAccount.getId() == null) {
-            bankAccount.setId(UUID.randomUUID().toString());
-        }
-        if (bankAccount.getCreateAt() == null) {
-            bankAccount.setCreateAt(new Date());
-        }
-        return bankAccountRepository.save(bankAccount);
+    public BankAccountResponseDTO save(@RequestBody BankAccountRequestDTO requestDTO) {
+        return accountService.addAccount(requestDTO);
     }
 
     @PutMapping("/bankAccounts/{id}")
